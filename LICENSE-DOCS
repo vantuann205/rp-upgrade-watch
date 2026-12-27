@@ -1,0 +1,12 @@
+Documentation & Bilingual Reference Content License
+
+Copyright (c) 2026 Ngo Van Tuan (vantuann205)
+
+All English and Vietnamese documentation, upgrade reference cards, and Markdown
+guides in this repository (including README.md and docs/) are licensed under the
+Creative Commons Attribution 4.0 International License (CC BY 4.0).
+
+Full license text: https://creativecommons.org/licenses/by/4.0/legalcode
+
+Application source code (src/, functions/, tests/, scripts/) is licensed under
+the MIT License (see LICENSE).
