@@ -136,7 +136,6 @@ export const COPY = {
     copied: 'Đã chép',
     docsTitle: 'Tài liệu Rocket Pool chính thức',
     docsSub: 'Luôn kiểm tra lại yêu cầu thay đổi và câu lệnh chính xác tại tài liệu gốc.',
-    docUpdatesTitle: 'Checking for Updates',
     navDocs: 'Tài liệu',
     cmdCommentCheck: '# Kiểm tra phiên bản đang chạy',
     cmdCommentUpdate: '# Làm theo hướng dẫn nâng cấp gốc',
@@ -163,12 +162,13 @@ export const COPY = {
     shortcutTheme: 'Giao diện',
     shortcutRefresh: 'Làm mới',
     themeToggleLabel: 'Đổi giao diện sáng / tối',
+    docUpdatesTitle: 'Kiểm tra & Cập nhật',
     docUpdatesDesc:
       'Quy trình cập nhật hệ điều hành, chạy rocketpool update và xác nhận phiên bản bằng rocketpool service version.',
-    docMaintTitle: 'Maintenance & Monitoring',
+    docMaintTitle: 'Bảo trì & Giám sát',
     docMaintDesc:
       'Kiểm tra ổ đĩa/RAM, theo dõi Grafana, bảo trì định kỳ và hướng dẫn sao lưu cấu hình node.',
-    docSecTitle: 'Securing Your Node',
+    docSecTitle: 'Bảo mật Node',
     docSecDesc:
       'Cấu hình SSH key, tắt đăng nhập mật khẩu, thiết lập firewall và các thực hành bảo mật cơ bản.',
     openDoc: 'Mở tài liệu gốc',
