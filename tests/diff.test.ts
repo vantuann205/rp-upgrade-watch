@@ -7,6 +7,7 @@ import {
   compareVersions,
   filterReleases,
   getReleasesBetween,
+  matchesReleaseFilter,
   parseSemver,
   scanReleaseFlags,
   type ReleaseItem,
@@ -188,5 +189,21 @@ describe('report exports', () => {
     assert.match(md, /rocketpool service version/);
     assert.match(md, /rocketpool update/);
     assert.match(md, /SECURITY/);
+  });
+});
+
+describe('matchesReleaseFilter', () => {
+  const rel = {
+    tag: 'v1.15.1',
+    name: 'v1.15.1 Hotfix',
+    flags: scanReleaseFlags('Critical security patch for DoS vulnerability.'),
+  };
+
+  it('filters by severity, flag kind, and search text', () => {
+    assert.equal(matchesReleaseFilter(rel, 'DoS details', 'all', ''), true);
+    assert.equal(matchesReleaseFilter(rel, 'DoS details', 'high', ''), true);
+    assert.equal(matchesReleaseFilter(rel, 'DoS details', 'deprecated', ''), false);
+    assert.equal(matchesReleaseFilter(rel, 'DoS details', 'security', 'hotfix'), true);
+    assert.equal(matchesReleaseFilter(rel, 'DoS details', 'all', 'pectra'), false);
   });
 });
