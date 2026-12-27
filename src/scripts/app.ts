@@ -595,6 +595,10 @@ elSearchInput.addEventListener('input', () => {
   searchQuery = elSearchInput.value;
   renderAll();
 });
+elSearchInput.addEventListener('search', () => {
+  searchQuery = elSearchInput.value;
+  renderAll();
+});
 
 document.querySelectorAll<HTMLButtonElement>('.cmd-copy').forEach((btn) => {
   btn.addEventListener('click', async () => {
