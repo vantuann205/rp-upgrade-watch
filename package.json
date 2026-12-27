@@ -11,7 +11,7 @@
     "preview": "astro preview",
     "check": "astro check",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test tests/diff.test.ts"
+    "test": "node --experimental-strip-types --test tests/*.test.ts"
   },
   "dependencies": {
     "astro": "^5.7.0"
