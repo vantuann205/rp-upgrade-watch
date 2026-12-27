@@ -33,6 +33,7 @@
 }
 
 :root.dark {
+  color-scheme: dark;
   --bg: hsl(24 8% 5%);
   --surface: hsl(24 7% 8%);
   --surface-subtle: hsl(24 6% 13%);
@@ -171,12 +172,19 @@ kbd {
   font-size: 0.95rem;
   letter-spacing: -0.02em;
   color: var(--ink);
+  white-space: nowrap;
 }
 
 .brand-sub {
   font-size: 0.78rem;
   color: var(--ink-muted);
   display: none;
+}
+
+@media (max-width: 520px) {
+  .nav-link-docs {
+    display: none;
+  }
 }
 
 @media (min-width: 720px) {
@@ -392,6 +400,9 @@ kbd {
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   padding: 0.78rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
 
 .kpi-label {
@@ -707,8 +718,8 @@ kbd {
 
 .pill-btn {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
-  padding: 0.24rem 0.6rem;
+  font-size: 0.68rem;
+  padding: 0.22rem 0.5rem;
   border-radius: 9999px;
   border: 1px solid var(--border);
   background: var(--bg);
