@@ -2,20 +2,22 @@
 
 Open-source, read-only, bilingual (**EN / VI**) release-diff inspector for **Rocket Pool Smartnode** and Ethereum **Execution + Consensus** clients.
 
-- **Live demo:** https://rpwatch.esvn.tech
+- **Live app:** https://rpwatch.esvn.tech
 - **Source code license:** MIT ([`LICENSE`](./LICENSE))
 - **Documentation license:** CC BY 4.0 ([`LICENSE-DOCS`](./LICENSE-DOCS))
 
-## What it does
+## Features
 
-When upgrading a Smartnode stack, operators normally have to inspect release notes across 3+ separate GitHub repositories. RP Upgrade Watch puts them into one read-only view:
-
-1. **Stack Release Diff:** Pick your current and target versions for `rocket-pool/smartnode` plus your EL (`Geth`, `Nethermind`, `Besu`) and CL (`Lighthouse`, `Prysm`, `Teku`, `Nimbus`) clients to inspect every skipped release in between.
-2. **Keyword Flagging:** Automatically highlights upstream lines mentioning `Security`, `Breaking`, `Required`, `Hard Fork`, `Deprecated`, `Database`, and `MEV / API`, with direct links back to GitHub.
-3. **Edge-Cached Live Proxy + Snapshot Fallback:** Calls `/api/releases?repo=...` (Cloudflare Pages Function restricted strictly to the 8 tracked repositories, cached for 10 minutes) and gracefully falls back to a bundled snapshot if GitHub API rate-limits.
-4. **Local Watchlist:** Save your node stack in browser `localStorage` to check for newer releases later (no accounts, no database, no telemetry).
-5. **Markdown & JSON Upgrade Log Export:** Export a dated checklist log referencing official Rocket Pool commands (`rocketpool service version`, `rocketpool update`) and documentation.
-6. **EN / VI Bilingual UI:** Switch seamlessly between English and Vietnamese.
+1. **Bento Workspace & Light/Dark Theme:** Warm terrazzo-inspired editorial layout (Space Grotesk + IBM Plex Mono, hairline tiles, light & dark modes) with zero UI framework overhead.
+2. **Stack Release Diff:** Compare current and target versions for `rocket-pool/smartnode` plus your EL (`Geth`, `Nethermind`, `Besu`) and CL (`Lighthouse`, `Prysm`, `Teku`, `Nimbus`) clients.
+3. **Search, Flag Filters & View Modes:** Filter skipped releases by `All`, `High`, `Security`, `Breaking`, `Required`, `Hard Fork`, `Deprecated`, `Database`, or `MEV / API`; search tags/bodies; switch between `List` and `Compact` layouts.
+4. **Smartnode Client Cross-Linking:** Best-effort detection of EL/CL client version mentions inside `rocket-pool/smartnode` release notes.
+5. **Shareable URL Presets:** Stack selection, filter, search query, and density sync cleanly to query parameters (`?el=...&cl=...&snFrom=...&snTo=...`) with a one-click `Copy link` button.
+6. **Negation-Aware Flag Scanning:** Extracts risk excerpts from upstream GitHub release bodies while ignoring negated phrases such as `"no breaking changes"`.
+7. **Live Fetch + Cached Proxy + Snapshot Fallback:** Calls GitHub Releases API directly from the operator's browser first, falls back to the allowlisted Cloudflare Pages Function (`/api/releases`), then to `src/data/snapshot.json`.
+8. **Local Watchlist & Upgrade Log Export:** Save stack snapshots in browser `localStorage`, copy official CLI commands (`rocketpool service version`, `rocketpool update`), and export dated Markdown or JSON upgrade logs.
+9. **Keyboard Shortcuts:** `/` focuses search, `t` toggles light/dark theme, and `r` refreshes release data.
+10. **EN / VI Bilingual UI:** Full English and Vietnamese switching persisted in `localStorage`.
 
 ## What it does NOT do
 
@@ -23,34 +25,28 @@ When upgrading a Smartnode stack, operators normally have to inspect release not
 - It does **not** connect to wallets, private keys, or node RPC/Beacon APIs.
 - It does **not** score live node health, audit config files, or validate backup archives.
 
-## Local development
+## Local development & checks
 
-Requires Node.js 22+ (uses built-in `node --test`).
+Requires Node.js 22+.
 
 ```bash
 npm install
 npm run dev
-```
-
-## Verification
-
-```bash
 npm test
 npm run typecheck
 npm run check
 npm run build
 ```
 
-## Refreshing the bundled snapshot
+## Snapshot updates
 
-The bundled fallback snapshot at `src/data/snapshot.json` stores public release metadata from GitHub Releases API for the 8 allowlisted repositories. See [`docs/UPGRADE_CHECKLIST_VI.md`](./docs/UPGRADE_CHECKLIST_VI.md) for the bilingual operator reference.
+`scripts/refresh-snapshot.mjs` updates `src/data/snapshot.json` for the 8 allowlisted repositories. A scheduled GitHub Actions workflow (`.github/workflows/snapshot.yml`) keeps fallback metadata current automatically.
 
-## Official Rocket Pool documentation
+## Credits & References
 
-- [Checking for Updates](https://docs.rocketpool.net/node-staking/updates)
-- [Maintenance & Monitoring Overview](https://docs.rocketpool.net/node-staking/maintenance/overview)
-- [Securing Your Node](https://docs.rocketpool.net/node-staking/securing-your-node)
+- Design grammar loosely inspired by [astro-terrazzo](https://github.com/trivedi-vatsal/astro-terrazzo) (MIT) — implemented from scratch with vanilla CSS and zero UI framework.
+- Official Rocket Pool docs: [Checking for Updates](https://docs.rocketpool.net/node-staking/updates), [Maintenance & Monitoring](https://docs.rocketpool.net/node-staking/maintenance/overview), [Securing Your Node](https://docs.rocketpool.net/node-staking/securing-your-node).
 
 ## Disclaimer
 
-Not affiliated with Rocket Pool Pty Ltd. Always review upstream release notes and official documentation before upgrading a node.
+Not affiliated with Rocket Pool Pty Ltd. Always verify release notes and exact commands against official documentation before upgrading a node.
