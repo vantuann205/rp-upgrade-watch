@@ -50,8 +50,11 @@ export const COPY = {
     docsTitle: 'Official Rocket Pool References',
     docsSub: 'Always confirm volatile requirements and exact commands against official docs.',
     docUpdatesTitle: 'Checking for Updates',
+    navDocs: 'Docs',
+    cmdCommentCheck: '# Check current stack',
+    cmdCommentUpdate: '# Follow official update guide',
     docUpdatesDesc:
-      'How to patch your OS, update Smartnode with `rocketpool update`, and verify versions with `rocketpool service version`.',
+      'How to patch your OS, update Smartnode with rocketpool update, and verify versions with rocketpool service version.',
     docMaintTitle: 'Maintenance & Monitoring',
     docMaintDesc:
       'Disk/RAM checks, Grafana monitoring, routine updates, and node configuration backup guidance.',
@@ -111,8 +114,11 @@ export const COPY = {
     docsTitle: 'Tài liệu Rocket Pool chính thức',
     docsSub: 'Luôn kiểm tra lại yêu cầu thay đổi và câu lệnh chính xác tại tài liệu gốc.',
     docUpdatesTitle: 'Checking for Updates',
+    navDocs: 'Tài liệu',
+    cmdCommentCheck: '# Kiểm tra phiên bản đang chạy',
+    cmdCommentUpdate: '# Làm theo hướng dẫn nâng cấp gốc',
     docUpdatesDesc:
-      'Quy trình cập nhật hệ điều hành, chạy `rocketpool update` và xác nhận phiên bản bằng `rocketpool service version`.',
+      'Quy trình cập nhật hệ điều hành, chạy rocketpool update và xác nhận phiên bản bằng rocketpool service version.',
     docMaintTitle: 'Maintenance & Monitoring',
     docMaintDesc:
       'Kiểm tra ổ đĩa/RAM, theo dõi Grafana, bảo trì định kỳ và hướng dẫn sao lưu cấu hình node.',

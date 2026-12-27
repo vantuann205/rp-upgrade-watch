@@ -137,6 +137,18 @@ describe('scanReleaseFlags', () => {
   it('returns empty list for routine bodies', () => {
     assert.deepEqual(scanReleaseFlags('Minor refactor and typo fixes.'), []);
   });
+
+  it('ignores negated breaking-change statements and strips markdown formatting', () => {
+    const flags = scanReleaseFlags(
+      '### Engine API\n:warning: **There are no breaking changes in this release.**\nUpdated Engine API payload validation.',
+    );
+    const kinds = flags.map((f) => f.kind);
+    assert.equal(kinds.includes('breaking'), false);
+    assert.equal(kinds.includes('mev'), true);
+    const mevFlag = flags.find((f) => f.kind === 'mev');
+    assert.match(mevFlag?.excerpt ?? '', /Engine API payload validation/);
+    assert.doesNotMatch(mevFlag?.excerpt ?? '', /\*\*|:warning:/);
+  });
 });
 
 describe('report exports', () => {

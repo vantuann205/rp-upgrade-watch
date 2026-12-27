@@ -431,57 +431,57 @@ async function refreshActiveRepos() {
 
   await Promise.all(
     activeRepos.map(async (repo) => {
-      try {
-        const res = await fetch(`/api/releases?repo=${encodeURIComponent(repo)}`);
-        if (res.ok) {
-          const json = (await res.json()) as {
-            ok?: boolean;
-            releases?: ReleaseItem[];
-            fetchedAt?: string;
-          };
-          if (json.ok && Array.isArray(json.releases) && json.releases.length > 0) {
-            repoData[repo] = json.releases;
-            liveRepos.add(repo);
-            if (json.fetchedAt) latestTime = json.fetchedAt;
-            return;
-          }
-        }
-      } catch {
-        // Fall through to direct browser GitHub API check.
-      }
-
-      // If edge proxy IP hits GitHub's unauthenticated rate limit, query GitHub directly from the user's browser.
+      // Query GitHub Releases directly from the operator's browser IP first (avoids shared edge IP 429s).
       try {
         const direct = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=10`, {
           headers: { accept: 'application/vnd.github+json' },
         });
-        if (!direct.ok) return;
-        const raw = (await direct.json()) as Array<{
-          tag_name?: string;
-          name?: string | null;
-          published_at?: string | null;
-          prerelease?: boolean;
-          draft?: boolean;
-          html_url?: string;
-          body?: string | null;
-        }>;
-        const parsed: ReleaseItem[] = raw
-          .filter((r) => !r.draft && typeof r.tag_name === 'string')
-          .map((r) => ({
-            tag: r.tag_name!,
-            name: r.name || r.tag_name!,
-            publishedAt: r.published_at ?? '',
-            prerelease: Boolean(r.prerelease),
-            url: r.html_url || `https://github.com/${repo}/releases`,
-            body: (r.body ?? '').slice(0, 4000),
-          }));
-        if (parsed.length > 0) {
-          repoData[repo] = parsed;
-          liveRepos.add(repo);
-          latestTime = new Date().toISOString();
+        if (direct.ok) {
+          const raw = (await direct.json()) as Array<{
+            tag_name?: string;
+            name?: string | null;
+            published_at?: string | null;
+            prerelease?: boolean;
+            draft?: boolean;
+            html_url?: string;
+            body?: string | null;
+          }>;
+          const parsed: ReleaseItem[] = raw
+            .filter((r) => !r.draft && typeof r.tag_name === 'string')
+            .map((r) => ({
+              tag: r.tag_name!,
+              name: r.name || r.tag_name!,
+              publishedAt: r.published_at ?? '',
+              prerelease: Boolean(r.prerelease),
+              url: r.html_url || `https://github.com/${repo}/releases`,
+              body: (r.body ?? '').slice(0, 4000),
+            }));
+          if (parsed.length > 0) {
+            repoData[repo] = parsed;
+            liveRepos.add(repo);
+            latestTime = new Date().toISOString();
+            return;
+          }
         }
       } catch {
-        // Keep bundled snapshot silently if both edge and browser fetches fail.
+        // Fall through to edge-cached proxy endpoint.
+      }
+
+      try {
+        const res = await fetch(`/api/releases?repo=${encodeURIComponent(repo)}`);
+        if (!res.ok) return;
+        const json = (await res.json()) as {
+          ok?: boolean;
+          releases?: ReleaseItem[];
+          fetchedAt?: string;
+        };
+        if (json.ok && Array.isArray(json.releases) && json.releases.length > 0) {
+          repoData[repo] = json.releases;
+          liveRepos.add(repo);
+          if (json.fetchedAt) latestTime = json.fetchedAt;
+        }
+      } catch {
+        // Keep bundled snapshot silently if both browser and edge fetches fail.
       }
     }),
   );

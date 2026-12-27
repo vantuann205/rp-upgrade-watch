@@ -35,6 +35,7 @@ const FLAG_RULES: ReadonlyArray<{
   label: string;
   severity: 'high' | 'medium' | 'info';
   pattern: RegExp;
+  negate?: RegExp;
 }> = [
   {
     kind: 'security',
@@ -46,7 +47,8 @@ const FLAG_RULES: ReadonlyArray<{
     kind: 'breaking',
     label: 'Breaking',
     severity: 'high',
-    pattern: /\b(breaking(?:\s+change)?|incompatible|removed?\s+(?:flag|api|option|support)|must\s+migrate)\b/i,
+    pattern: /\b(breaking(?:\s+change)?s?|incompatible|removed?\s+(?:flag|api|option|support)|must\s+migrate)\b/i,
+    negate: /\b(?:no|none|zero|without)\s+(?:known\s+)?breaking(?:\s+change)?s?\b|\bnon-breaking\b|\bnot\s+(?:a\s+)?breaking\b/i,
   },
   {
     kind: 'required',
@@ -163,13 +165,18 @@ export function getReleasesBetween(
 }
 
 function cleanSnippet(line: string): string {
-  return line
+  const cleaned = line
     .replace(/^[\s>*#-]+/, '')
     .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/(\*\*|__)(.*?)\1/g, '$2')
     .replace(/`+/g, '')
+    .replace(/:[a-z0-9_+-]+:/gi, '')
     .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, 150);
+    .trim();
+  if (cleaned.length <= 165) return cleaned;
+  const cut = cleaned.slice(0, 165);
+  const lastSpace = cut.lastIndexOf(' ');
+  return `${(lastSpace > 90 ? cut.slice(0, lastSpace) : cut).trim()}...`;
 }
 
 export function scanReleaseFlags(body: string): ReleaseFlag[] {
@@ -179,9 +186,15 @@ export function scanReleaseFlags(body: string): ReleaseFlag[] {
     .map((ln) => ln.trim())
     .filter((ln) => ln.length > 0 && !ln.startsWith('![') && !ln.startsWith('<!--'));
 
+  // Prefer substantive content lines over bare markdown headings (e.g. "### Engine API").
+  const contentLines = lines.filter((ln) => !/^#{1,6}\s+/.test(ln));
+  const pool = contentLines.length > 0 ? [...contentLines, ...lines] : lines;
+
   const found: ReleaseFlag[] = [];
   for (const rule of FLAG_RULES) {
-    const matchedLine = lines.find((ln) => rule.pattern.test(ln));
+    const matchedLine = pool.find(
+      (ln) => rule.pattern.test(ln) && !(rule.negate && rule.negate.test(ln)),
+    );
     if (matchedLine) {
       found.push({
         kind: rule.kind,
