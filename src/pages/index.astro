@@ -9,9 +9,9 @@ import { CLIENT_REPOS, OFFICIAL_DOCS } from '../lib/clients';
     <div class="wrap topbar-inner">
       <a href="/" class="brand" aria-label="RP Upgrade Watch home">
         <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-          <rect width="32" height="32" rx="7" fill="#141413" />
-          <path d="M9 11h14M9 16h9M9 21h6" stroke="#F8F7F4" stroke-width="2" stroke-linecap="round" />
-          <path d="M20 22l3-6 3 6" stroke="#E88B5A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          <rect width="32" height="32" rx="8" fill="#171412" />
+          <path d="M9 11h14M9 16h9M9 21h6" stroke="#F9F7F4" stroke-width="2" stroke-linecap="round" />
+          <path d="M20 22l3-6 3 6" stroke="#D55E20" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
         <span class="brand-title">RP Upgrade Watch</span>
         <span class="brand-sub" data-i18n="brandSub">Smartnode &amp; Client Release Diff</span>
@@ -26,6 +26,21 @@ import { CLIENT_REPOS, OFFICIAL_DOCS } from '../lib/clients';
         >
           GitHub
         </a>
+        <button
+          type="button"
+          id="theme-toggle"
+          class="icon-btn"
+          aria-label="Toggle light or dark theme"
+          title="Toggle theme (t)"
+        >
+          <svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </svg>
+          <svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+        </button>
         <div class="lang-switch" role="group" aria-label="Language switcher">
           <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">EN</button>
           <button type="button" class="lang-btn" data-lang="vi" aria-pressed="false">VI</button>
@@ -35,16 +50,55 @@ import { CLIENT_REPOS, OFFICIAL_DOCS } from '../lib/clients';
   </header>
 
   <main class="wrap">
-    <section class="hero">
-      <span class="meta-pill">
-        <span class="dot" aria-hidden="true"></span>
-        <span data-i18n="badgeReadOnly">Read-only · Public GitHub Releases · No keys or RPC</span>
-      </span>
-      <h1 data-i18n="heroTitle">Check every release before you update your node.</h1>
-      <p class="hero-lead" data-i18n="heroLead">
-        Compare upstream GitHub release notes across Rocket Pool Smartnode and your Execution + Consensus clients in one
-        calm view. Save your stack locally and export a dated upgrade log.
-      </p>
+    <section class="bento-top" aria-label="Overview">
+      <div class="bento-tile intro-tile">
+        <div>
+          <span class="meta-pill">
+            <span class="dot" aria-hidden="true"></span>
+            <span data-i18n="badgeReadOnly">Read-only · Public GitHub Releases · No keys or RPC</span>
+          </span>
+          <h1 data-i18n="heroTitle">Check every release before you update your node.</h1>
+          <p class="hero-lead" data-i18n="heroLead">
+            Compare upstream GitHub release notes across Rocket Pool Smartnode and your Execution + Consensus clients in
+            one calm view. Save your stack locally and export a dated upgrade log.
+          </p>
+        </div>
+        <div class="shortcut-strip" aria-label="Keyboard shortcuts">
+          <span class="shortcut-item"><kbd>/</kbd> <span data-i18n="shortcutSearch">Search</span></span>
+          <span class="shortcut-item"><kbd>t</kbd> <span data-i18n="shortcutTheme">Theme</span></span>
+          <span class="shortcut-item"><kbd>r</kbd> <span data-i18n="shortcutRefresh">Refresh</span></span>
+        </div>
+      </div>
+
+      <div class="bento-tile now-tile">
+        <span class="tile-kicker" data-i18n="nowKicker">Live Snapshot Summary</span>
+        <div class="now-kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label" data-i18n="kpiReleases">Releases to review</div>
+            <div class="kpi-value" id="kpi-releases">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label" data-i18n="kpiHigh">Security / Breaking flags</div>
+            <div class="kpi-value" id="kpi-high">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label" data-i18n="kpiComponents">Components behind</div>
+            <div class="kpi-value" id="kpi-behind">0 / 3</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label" data-i18n="kpiUpdated">Data timestamp</div>
+            <div class="kpi-value kpi-date" id="kpi-updated">{snapshot.generatedAt.slice(0, 10)}</div>
+          </div>
+        </div>
+        <div>
+          <div class="tile-kicker" data-i18n="coverageKicker" style="margin-bottom: 0.45rem;">Tracked Repositories</div>
+          <div class="coverage-row">
+            {CLIENT_REPOS.map((c) => (
+              <span class="chip">{c.shortLabel}</span>
+            ))}
+          </div>
+        </div>
+      </div>
     </section>
 
     <section class="section reveal" aria-labelledby="controls-heading">
@@ -130,31 +184,14 @@ import { CLIENT_REPOS, OFFICIAL_DOCS } from '../lib/clients';
             <span data-i18n="includePre">Include pre-releases / nightly</span>
           </label>
           <div class="btn-row">
+            <button type="button" id="share-btn" class="btn" data-i18n="shareBtn">Copy link</button>
             <button type="button" id="save-btn" class="btn" data-i18n="saveBtn">Save to Watchlist</button>
-            <button type="button" id="refresh-btn" class="btn btn-primary" data-i18n="refreshBtn">
+            <button type="button" id="refresh-btn" class="btn btn-accent" data-i18n="refreshBtn">
               Refresh from GitHub
             </button>
           </div>
         </div>
-      </div>
-
-      <div class="kpi-grid">
-        <div class="kpi-card">
-          <div class="kpi-label" data-i18n="kpiReleases">Releases to review</div>
-          <div class="kpi-value" id="kpi-releases">0</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label" data-i18n="kpiHigh">Security / Breaking flags</div>
-          <div class="kpi-value" id="kpi-high">0</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label" data-i18n="kpiComponents">Components behind</div>
-          <div class="kpi-value" id="kpi-behind">0 / 3</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label" data-i18n="kpiUpdated">Data timestamp</div>
-          <div class="kpi-value kpi-date" id="kpi-updated">{snapshot.generatedAt.slice(0, 10)}</div>
-        </div>
+        <div id="share-toast" class="toast" aria-live="polite"></div>
       </div>
     </section>
 
@@ -169,6 +206,40 @@ import { CLIENT_REPOS, OFFICIAL_DOCS } from '../lib/clients';
               </p>
             </div>
           </div>
+
+          <div class="explorer-toolbar">
+            <div class="toolbar-top">
+              <div class="search-wrap">
+                <input
+                  type="search"
+                  id="search-input"
+                  class="search-input"
+                  placeholder="Search tag or release note..."
+                  aria-label="Search releases"
+                />
+              </div>
+              <div class="view-toggle" role="group" aria-label="Layout density">
+                <button type="button" class="view-btn" data-view="list" aria-pressed="true" data-i18n="viewList">
+                  List
+                </button>
+                <button type="button" class="view-btn" data-view="compact" aria-pressed="false" data-i18n="viewCompact">
+                  Compact
+                </button>
+              </div>
+            </div>
+            <div class="filter-pills" role="group" aria-label="Filter releases by flag">
+              <button type="button" class="pill-btn" data-filter="all" aria-pressed="true" data-i18n="filterAll">All</button>
+              <button type="button" class="pill-btn" data-filter="high" aria-pressed="false" data-i18n="filterHigh">High</button>
+              <button type="button" class="pill-btn" data-filter="security" aria-pressed="false" data-i18n="filterSecurity">Security</button>
+              <button type="button" class="pill-btn" data-filter="breaking" aria-pressed="false" data-i18n="filterBreaking">Breaking</button>
+              <button type="button" class="pill-btn" data-filter="required" aria-pressed="false" data-i18n="filterRequired">Required</button>
+              <button type="button" class="pill-btn" data-filter="hardfork" aria-pressed="false" data-i18n="filterHardfork">Hard Fork</button>
+              <button type="button" class="pill-btn" data-filter="deprecated" aria-pressed="false" data-i18n="filterDeprecated">Deprecated</button>
+              <button type="button" class="pill-btn" data-filter="database" aria-pressed="false" data-i18n="filterDatabase">Database</button>
+              <button type="button" class="pill-btn" data-filter="mev" aria-pressed="false" data-i18n="filterMev">MEV / API</button>
+            </div>
+          </div>
+
           <div id="diff-feed"></div>
         </div>
 
@@ -184,10 +255,16 @@ import { CLIENT_REPOS, OFFICIAL_DOCS } from '../lib/clients';
               </div>
             </div>
             <div class="cmd-box">
-              <div data-i18n="cmdCommentCheck"># Check current stack</div>
-              <div>$ rocketpool service version</div>
-              <div data-i18n="cmdCommentUpdate"># Follow official update guide</div>
-              <div>$ rocketpool update</div>
+              <div class="cmd-line">
+                <span>$ rocketpool service version</span>
+                <button type="button" class="cmd-copy" data-cmd="rocketpool service version" data-i18n="copyCmd">
+                  Copy
+                </button>
+              </div>
+              <div class="cmd-line">
+                <span>$ rocketpool update</span>
+                <button type="button" class="cmd-copy" data-cmd="rocketpool update" data-i18n="copyCmd">Copy</button>
+              </div>
             </div>
             <div class="export-actions">
               <button type="button" id="copy-md-btn" class="btn btn-primary btn-sm" data-i18n="copyMd">
@@ -231,8 +308,8 @@ import { CLIENT_REPOS, OFFICIAL_DOCS } from '../lib/clients';
           <div>
             <h3 data-i18n="docUpdatesTitle">Checking for Updates</h3>
             <p data-i18n="docUpdatesDesc">
-              How to patch your OS, update Smartnode with `rocketpool update`, and verify versions with `rocketpool
-              service version`.
+              How to patch your OS, update Smartnode with rocketpool update, and verify versions with rocketpool service
+              version.
             </p>
           </div>
           <a class="doc-link" href={OFFICIAL_DOCS.updates} target="_blank" rel="noopener noreferrer" data-i18n="openDoc">
@@ -284,13 +361,12 @@ import { CLIENT_REPOS, OFFICIAL_DOCS } from '../lib/clients';
         private keys. Open source: MIT (code) · CC BY 4.0 (docs).
       </div>
       <div>
-        Built by
         <a href="https://github.com/vantuann205" target="_blank" rel="noopener noreferrer">Ngo Van Tuan (vantuann205)</a>
         ·
         <a href="https://tuangngo.cv" target="_blank" rel="noopener noreferrer">tuangngo.cv</a>
         ·
         <a href="https://github.com/vantuann205/rp-upgrade-watch" target="_blank" rel="noopener noreferrer">
-          Source Code (MIT)
+          MIT / CC BY 4.0
         </a>
       </div>
     </div>
