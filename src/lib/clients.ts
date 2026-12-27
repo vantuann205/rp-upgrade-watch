@@ -43,6 +43,22 @@ export const CLIENT_REPOS: readonly ClientRepo[] = [
     releasesUrl: 'https://github.com/besu-eth/besu/releases',
   },
   {
+    id: 'reth',
+    label: 'Reth',
+    shortLabel: 'Reth',
+    layer: 'execution',
+    repo: 'paradigmxyz/reth',
+    releasesUrl: 'https://github.com/paradigmxyz/reth/releases',
+  },
+  {
+    id: 'erigon',
+    label: 'Erigon',
+    shortLabel: 'Erigon',
+    layer: 'execution',
+    repo: 'erigontech/erigon',
+    releasesUrl: 'https://github.com/erigontech/erigon/releases',
+  },
+  {
     id: 'lighthouse',
     label: 'Lighthouse',
     shortLabel: 'Lighthouse',
@@ -73,6 +89,14 @@ export const CLIENT_REPOS: readonly ClientRepo[] = [
     layer: 'consensus',
     repo: 'status-im/nimbus-eth2',
     releasesUrl: 'https://github.com/status-im/nimbus-eth2/releases',
+  },
+  {
+    id: 'lodestar',
+    label: 'Lodestar',
+    shortLabel: 'Lodestar',
+    layer: 'consensus',
+    repo: 'ChainSafe/lodestar',
+    releasesUrl: 'https://github.com/ChainSafe/lodestar/releases',
   },
 ] as const;
 

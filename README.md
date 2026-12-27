@@ -9,7 +9,7 @@ Open-source, read-only, bilingual (**EN / VI**) release-diff inspector for **Roc
 ## Features
 
 1. **Bento Workspace & Light/Dark Theme:** Warm terrazzo-inspired editorial layout (Space Grotesk + IBM Plex Mono, hairline tiles, light & dark modes) with zero UI framework overhead.
-2. **Stack Release Diff:** Compare current and target versions for `rocket-pool/smartnode` plus your EL (`Geth`, `Nethermind`, `Besu`) and CL (`Lighthouse`, `Prysm`, `Teku`, `Nimbus`) clients.
+2. **Stack Release Diff:** Compare current and target versions for `rocket-pool/smartnode` plus 5 EL (`Geth`, `Nethermind`, `Besu`, `Reth`, `Erigon`) and 5 CL (`Lighthouse`, `Prysm`, `Teku`, `Nimbus`, `Lodestar`) clients across the latest 30 releases per repository.
 3. **Search, Flag Filters & View Modes:** Filter skipped releases by `All`, `High`, `Security`, `Breaking`, `Required`, `Hard Fork`, `Deprecated`, `Database`, or `MEV / API`; search tags/bodies; switch between `List` and `Compact` layouts.
 4. **Smartnode Client Cross-Linking:** Best-effort detection of EL/CL client version mentions inside `rocket-pool/smartnode` release notes.
 5. **Shareable URL Presets:** Stack selection, filter, search query, and density sync cleanly to query parameters (`?el=...&cl=...&snFrom=...&snTo=...`) with a one-click `Copy link` button.
@@ -40,7 +40,7 @@ npm run build
 
 ## Snapshot updates
 
-`scripts/refresh-snapshot.mjs` updates `src/data/snapshot.json` for the 8 allowlisted repositories. A scheduled GitHub Actions workflow (`.github/workflows/snapshot.yml`) keeps fallback metadata current automatically.
+`scripts/refresh-snapshot.mjs` updates `src/data/snapshot.json` for the 11 allowlisted repositories (latest 30 releases per repo). A scheduled GitHub Actions workflow (`.github/workflows/snapshot.yml`) keeps fallback metadata current automatically.
 
 ## Credits & References
 

@@ -8,9 +8,12 @@ describe('smartnode client mention parser', () => {
 ### Execution Clients
 - Updated Geth to v1.17.12
 - Updated Besu to 26.12.1
+- Updated Reth to v2.12.1
+- Updated Erigon to v3.9.0
 ### Consensus Clients
 - Updated Lighthouse to v9.0.0
 - Updated Nimbus to v25.12.0
+- Updated Lodestar to v2.1.1
 `;
     const mentions = extractClientMentions(body);
     assert.deepEqual(
@@ -18,8 +21,11 @@ describe('smartnode client mention parser', () => {
       [
         ['Geth', 'v1.17.12'],
         ['Besu', '26.12.1'],
+        ['Reth', 'v2.12.1'],
+        ['Erigon', 'v3.9.0'],
         ['Lighthouse', 'v9.0.0'],
         ['Nimbus', 'v25.12.0'],
+        ['Lodestar', 'v2.1.1'],
       ],
     );
   });

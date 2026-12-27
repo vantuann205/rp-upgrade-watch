@@ -6,10 +6,13 @@ const REPOS = [
   'ethereum/go-ethereum',
   'NethermindEth/nethermind',
   'besu-eth/besu',
+  'paradigmxyz/reth',
+  'erigontech/erigon',
   'sigp/lighthouse',
   'OffchainLabs/prysm',
   'Consensys/teku',
   'status-im/nimbus-eth2',
+  'ChainSafe/lodestar',
 ];
 
 const token = process.env.GITHUB_TOKEN;
@@ -25,7 +28,7 @@ const snapshot = {
 };
 
 for (const repo of REPOS) {
-  const url = `https://api.github.com/repos/${repo}/releases?per_page=10`;
+  const url = `https://api.github.com/repos/${repo}/releases?per_page=30`;
   const res = await fetch(url, { headers, signal: AbortSignal.timeout(15000) });
   if (!res.ok) {
     throw new Error(`Failed to fetch ${repo}: HTTP ${res.status}`);

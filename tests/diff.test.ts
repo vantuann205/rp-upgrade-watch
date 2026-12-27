@@ -49,10 +49,13 @@ const SAMPLE_RELEASES: ReleaseItem[] = [
 ];
 
 describe('clients allowlist', () => {
-  it('tracks Smartnode and 7 EL/CL clients with unique repo slugs', () => {
-    assert.equal(CLIENT_REPOS.length, 8);
-    assert.equal(ALLOWED_REPOS.size, 8);
+  it('tracks Smartnode and 10 EL/CL clients with unique repo slugs', () => {
+    assert.equal(CLIENT_REPOS.length, 11);
+    assert.equal(ALLOWED_REPOS.size, 11);
     assert.equal(ALLOWED_REPOS.has('rocket-pool/smartnode'), true);
+    assert.equal(ALLOWED_REPOS.has('ChainSafe/lodestar'), true);
+    assert.equal(ALLOWED_REPOS.has('paradigmxyz/reth'), true);
+    assert.equal(ALLOWED_REPOS.has('erigontech/erigon'), true);
     assert.equal(ALLOWED_REPOS.has('evil/repo'), false);
   });
 });

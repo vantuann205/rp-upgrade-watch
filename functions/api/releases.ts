@@ -55,7 +55,7 @@ export async function onRequestGet(context: PagesContext): Promise<Response> {
     }
   }
 
-  const upstreamUrl = `https://api.github.com/repos/${repo}/releases?per_page=10`;
+  const upstreamUrl = `https://api.github.com/repos/${repo}/releases?per_page=30`;
   try {
     const res = await fetch(upstreamUrl, {
       headers: {

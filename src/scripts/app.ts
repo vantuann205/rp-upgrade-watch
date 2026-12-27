@@ -489,7 +489,7 @@ async function refreshActiveRepos() {
   await Promise.all(
     activeRepos.map(async (repo) => {
       try {
-        const direct = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=10`, {
+        const direct = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=30`, {
           headers: { accept: 'application/vnd.github+json' },
         });
         if (direct.ok) {
