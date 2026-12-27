@@ -4,12 +4,15 @@ import {
   buildMarkdownReport,
   filterReleases,
   getReleasesBetween,
+  matchesReleaseFilter,
   scanReleaseFlags,
   type ReleaseItem,
   type ReportPayload,
   type StackDiffEntry,
 } from '../lib/diff.ts';
 import { COPY, type Locale } from '../lib/i18n.ts';
+import { extractClientMentions } from '../lib/smartnode-parser.ts';
+import { parseStackQuery, serializeStackQuery } from '../lib/url-state.ts';
 import { loadWatchlist, saveWatchlist, type SavedStack } from '../lib/watchlist.ts';
 
 interface SnapshotBundle {
@@ -18,11 +21,14 @@ interface SnapshotBundle {
 }
 
 const LOCALE_KEY = 'rp-upgrade-watch.locale.v1';
+const THEME_KEY = 'rp-upgrade-watch.theme.v1';
 
 const snapshotEl = document.getElementById('initial-snapshot');
 const initialSnapshot: SnapshotBundle = snapshotEl
   ? (JSON.parse(snapshotEl.textContent || '{}') as SnapshotBundle)
   : { generatedAt: new Date().toISOString(), repos: {} };
+
+const queryState = parseStackQuery(window.location.search);
 
 let locale: Locale = (() => {
   try {
@@ -35,7 +41,10 @@ let locale: Locale = (() => {
 let repoData: Record<string, ReleaseItem[]> = structuredClone(initialSnapshot.repos);
 let liveRepos = new Set<string>();
 let dataTimestamp = initialSnapshot.generatedAt;
-let includePrerelease = false;
+let includePrerelease = Boolean(queryState.includePre);
+let activeFilter = queryState.filter ?? 'all';
+let searchQuery = queryState.query ?? '';
+let viewMode: 'list' | 'compact' = queryState.view ?? 'list';
 let watchlist: SavedStack[] = loadWatchlist();
 
 const elSnFrom = document.getElementById('sn-from') as HTMLSelectElement;
@@ -49,6 +58,10 @@ const elClTo = document.getElementById('cl-to') as HTMLSelectElement;
 const elIncludePre = document.getElementById('include-pre') as HTMLInputElement;
 const elRefreshBtn = document.getElementById('refresh-btn') as HTMLButtonElement;
 const elSaveBtn = document.getElementById('save-btn') as HTMLButtonElement;
+const elShareBtn = document.getElementById('share-btn') as HTMLButtonElement;
+const elShareToast = document.getElementById('share-toast') as HTMLElement;
+const elThemeToggle = document.getElementById('theme-toggle') as HTMLButtonElement;
+const elSearchInput = document.getElementById('search-input') as HTMLInputElement;
 const elSourceBadge = document.getElementById('source-badge') as HTMLElement;
 const elDiffFeed = document.getElementById('diff-feed') as HTMLElement;
 const elWatchlistRoot = document.getElementById('watchlist-root') as HTMLElement;
@@ -66,12 +79,39 @@ function t() {
   return COPY[locale];
 }
 
+function toggleTheme() {
+  const isDark = document.documentElement.classList.toggle('dark');
+  try {
+    window.localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+  } catch {
+    // Ignore storage errors.
+  }
+}
+
 function sourceState(): 'live' | 'snapshot' | 'mixed' {
   const active = ['rocket-pool/smartnode', elElClient.value, elClClient.value];
   const liveCount = active.filter((r) => liveRepos.has(r)).length;
   if (liveCount === active.length) return 'live';
   if (liveCount === 0) return 'snapshot';
   return 'mixed';
+}
+
+function syncUrl() {
+  const qs = serializeStackQuery({
+    elRepo: elElClient.value,
+    clRepo: elClClient.value,
+    snFrom: elSnFrom.value,
+    snTo: elSnTo.value,
+    elFrom: elElFrom.value,
+    elTo: elElTo.value,
+    clFrom: elClFrom.value,
+    clTo: elClTo.value,
+    includePre: includePrerelease,
+    query: searchQuery,
+    filter: activeFilter,
+    view: viewMode,
+  });
+  window.history.replaceState(null, '', `${window.location.pathname}${qs}`);
 }
 
 function applyLocale() {
@@ -83,6 +123,8 @@ function applyLocale() {
       node.textContent = dict[key];
     }
   });
+  elSearchInput.placeholder = dict.searchPlaceholder;
+  elThemeToggle.setAttribute('aria-label', dict.themeToggleLabel);
   document.querySelectorAll<HTMLButtonElement>('.lang-btn').forEach((btn) => {
     btn.setAttribute('aria-pressed', btn.dataset.lang === locale ? 'true' : 'false');
   });
@@ -106,10 +148,9 @@ function populateVersionSelects(
   repo: string,
   fromSelect: HTMLSelectElement,
   toSelect: HTMLSelectElement,
-  keepSelection = false,
+  preferredFrom?: string,
+  preferredTo?: string,
 ) {
-  const prevFrom = fromSelect.value;
-  const prevTo = toSelect.value;
   const releases = filterReleases(repoData[repo] ?? [], includePrerelease);
 
   fromSelect.textContent = '';
@@ -129,16 +170,15 @@ function populateVersionSelects(
 
   if (releases.length === 0) return;
 
-  if (keepSelection && releases.some((r) => r.tag === prevTo)) {
-    toSelect.value = prevTo;
+  if (preferredTo && releases.some((r) => r.tag === preferredTo)) {
+    toSelect.value = preferredTo;
   } else {
     toSelect.value = releases[0]!.tag;
   }
 
-  if (keepSelection && releases.some((r) => r.tag === prevFrom)) {
-    fromSelect.value = prevFrom;
+  if (preferredFrom && releases.some((r) => r.tag === preferredFrom)) {
+    fromSelect.value = preferredFrom;
   } else {
-    // Default current version a couple releases behind so operators immediately see a real diff.
     const defaultIdx = Math.min(2, releases.length - 1);
     fromSelect.value = releases[defaultIdx]!.tag;
   }
@@ -181,6 +221,7 @@ function buildCurrentPayload(): ReportPayload {
 function renderDiffFeed(payload: ReportPayload) {
   const dict = t();
   elDiffFeed.textContent = '';
+  elDiffFeed.classList.toggle('diff-compact', viewMode === 'compact');
 
   let totalReleases = 0;
   let totalHigh = 0;
@@ -189,6 +230,9 @@ function renderDiffFeed(payload: ReportPayload) {
   for (const entry of payload.entries) {
     totalReleases += entry.releases.length;
     if (entry.releases.length > 0) behindCount += 1;
+    for (const r of entry.releases) {
+      totalHigh += r.flags.filter((f) => f.severity === 'high').length;
+    }
 
     const block = document.createElement('div');
     block.className = 'component-block';
@@ -213,13 +257,25 @@ function renderDiffFeed(payload: ReportPayload) {
       continue;
     }
 
+    const rawMap = new Map((repoData[entry.repo] ?? []).map((r) => [r.tag, r.body]));
+    const visible = entry.releases.filter((r) =>
+      matchesReleaseFilter(r, rawMap.get(r.tag) ?? '', activeFilter, searchQuery),
+    );
+
+    if (visible.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'empty-state';
+      empty.textContent = dict.noMatches;
+      block.appendChild(empty);
+      elDiffFeed.appendChild(block);
+      continue;
+    }
+
     const listEl = document.createElement('div');
     listEl.className = 'release-list';
-    const rawMap = new Map((repoData[entry.repo] ?? []).map((r) => [r.tag, r.body]));
 
-    for (const rel of entry.releases) {
-      totalHigh += rel.flags.filter((f) => f.severity === 'high').length;
-
+    for (const rel of visible) {
+      const rawBody = rawMap.get(rel.tag) || '';
       const card = document.createElement('article');
       card.className = 'release-item';
 
@@ -278,7 +334,16 @@ function renderDiffFeed(payload: ReportPayload) {
         card.appendChild(ul);
       }
 
-      const rawBody = rawMap.get(rel.tag) || '';
+      if (entry.repo === 'rocket-pool/smartnode') {
+        const mentions = extractClientMentions(rawBody);
+        if (mentions.length > 0) {
+          const mBox = document.createElement('div');
+          mBox.className = 'client-mentions';
+          mBox.textContent = `${dict.mentionsLabel} ${mentions.map((m) => `${m.client} ${m.version}`).join(' · ')}`;
+          card.appendChild(mBox);
+        }
+      }
+
       if (rawBody.trim().length > 0) {
         const details = document.createElement('details');
         details.className = 'release-details';
@@ -365,18 +430,9 @@ function renderWatchlist() {
     loadBtn.addEventListener('click', () => {
       elElClient.value = item.elRepo;
       elClClient.value = item.clRepo;
-      populateVersionSelects('rocket-pool/smartnode', elSnFrom, elSnTo);
-      populateVersionSelects(elElClient.value, elElFrom, elElTo);
-      populateVersionSelects(elClClient.value, elClFrom, elClTo);
-      if ([...elSnFrom.options].some((o) => o.value === item.smartnodeVersion)) {
-        elSnFrom.value = item.smartnodeVersion;
-      }
-      if ([...elElFrom.options].some((o) => o.value === item.elVersion)) {
-        elElFrom.value = item.elVersion;
-      }
-      if ([...elClFrom.options].some((o) => o.value === item.clVersion)) {
-        elClFrom.value = item.clVersion;
-      }
+      populateVersionSelects('rocket-pool/smartnode', elSnFrom, elSnTo, item.smartnodeVersion);
+      populateVersionSelects(elElClient.value, elElFrom, elElTo, item.elVersion);
+      populateVersionSelects(elClClient.value, elClFrom, elClTo, item.clVersion);
       renderAll();
     });
 
@@ -402,6 +458,7 @@ function renderAll() {
   const payload = buildCurrentPayload();
   renderDiffFeed(payload);
   renderWatchlist();
+  syncUrl();
 }
 
 function flashToast(el: HTMLElement, msg: string) {
@@ -431,7 +488,6 @@ async function refreshActiveRepos() {
 
   await Promise.all(
     activeRepos.map(async (repo) => {
-      // Query GitHub Releases directly from the operator's browser IP first (avoids shared edge IP 429s).
       try {
         const direct = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=10`, {
           headers: { accept: 'application/vnd.github+json' },
@@ -487,9 +543,9 @@ async function refreshActiveRepos() {
   );
 
   dataTimestamp = latestTime;
-  populateVersionSelects('rocket-pool/smartnode', elSnFrom, elSnTo, true);
-  populateVersionSelects(elElClient.value, elElFrom, elElTo, true);
-  populateVersionSelects(elClClient.value, elClFrom, elClTo, true);
+  populateVersionSelects('rocket-pool/smartnode', elSnFrom, elSnTo, elSnFrom.value, elSnTo.value);
+  populateVersionSelects(elElClient.value, elElFrom, elElTo, elElFrom.value, elElTo.value);
+  populateVersionSelects(elClClient.value, elClFrom, elClTo, elClFrom.value, elClTo.value);
   updateSourceBadge();
   renderAll();
   elRefreshBtn.disabled = false;
@@ -497,6 +553,8 @@ async function refreshActiveRepos() {
 }
 
 // Event bindings
+elThemeToggle.addEventListener('click', toggleTheme);
+
 document.querySelectorAll<HTMLButtonElement>('.lang-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
     const next = btn.dataset.lang === 'vi' ? 'vi' : 'en';
@@ -507,6 +565,51 @@ document.querySelectorAll<HTMLButtonElement>('.lang-btn').forEach((btn) => {
       // Ignore storage errors.
     }
     applyLocale();
+  });
+});
+
+document.querySelectorAll<HTMLButtonElement>('.pill-btn').forEach((btn) => {
+  btn.setAttribute('aria-pressed', btn.dataset.filter === activeFilter ? 'true' : 'false');
+  btn.addEventListener('click', () => {
+    activeFilter = btn.dataset.filter ?? 'all';
+    document.querySelectorAll<HTMLButtonElement>('.pill-btn').forEach((p) => {
+      p.setAttribute('aria-pressed', p.dataset.filter === activeFilter ? 'true' : 'false');
+    });
+    renderAll();
+  });
+});
+
+document.querySelectorAll<HTMLButtonElement>('.view-btn').forEach((btn) => {
+  btn.setAttribute('aria-pressed', btn.dataset.view === viewMode ? 'true' : 'false');
+  btn.addEventListener('click', () => {
+    viewMode = btn.dataset.view === 'compact' ? 'compact' : 'list';
+    document.querySelectorAll<HTMLButtonElement>('.view-btn').forEach((v) => {
+      v.setAttribute('aria-pressed', v.dataset.view === viewMode ? 'true' : 'false');
+    });
+    renderAll();
+  });
+});
+
+elSearchInput.value = searchQuery;
+elSearchInput.addEventListener('input', () => {
+  searchQuery = elSearchInput.value;
+  renderAll();
+});
+
+document.querySelectorAll<HTMLButtonElement>('.cmd-copy').forEach((btn) => {
+  btn.addEventListener('click', async () => {
+    const cmd = btn.dataset.cmd ?? '';
+    if (!cmd) return;
+    try {
+      await navigator.clipboard.writeText(cmd);
+      const original = btn.textContent;
+      btn.textContent = t().copied;
+      window.setTimeout(() => {
+        btn.textContent = original || t().copyCmd;
+      }, 1600);
+    } catch {
+      // Ignore clipboard permission errors.
+    }
   });
 });
 
@@ -526,6 +629,7 @@ elClClient.addEventListener('change', () => {
   sel.addEventListener('change', renderAll);
 });
 
+elIncludePre.checked = includePrerelease;
 elIncludePre.addEventListener('change', () => {
   includePrerelease = elIncludePre.checked;
   populateVersionSelects('rocket-pool/smartnode', elSnFrom, elSnTo);
@@ -536,6 +640,16 @@ elIncludePre.addEventListener('change', () => {
 
 elRefreshBtn.addEventListener('click', () => {
   void refreshActiveRepos();
+});
+
+elShareBtn.addEventListener('click', async () => {
+  syncUrl();
+  try {
+    await navigator.clipboard.writeText(window.location.href);
+    flashToast(elShareToast, t().sharedToast);
+  } catch {
+    flashToast(elShareToast, window.location.href);
+  }
 });
 
 elSaveBtn.addEventListener('click', () => {
@@ -578,6 +692,22 @@ elDlJsonBtn.addEventListener('click', () => {
   downloadFile(`rp-upgrade-log-${day}.json`, buildJsonReport(buildCurrentPayload()), 'application/json;charset=utf-8');
 });
 
+// Keyboard shortcuts: / to search, t to toggle theme, r to refresh
+document.addEventListener('keydown', (e) => {
+  const target = e.target as HTMLElement | null;
+  const isTyping =
+    target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT');
+  if (isTyping || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === '/') {
+    e.preventDefault();
+    elSearchInput.focus();
+  } else if (e.key === 't') {
+    toggleTheme();
+  } else if (e.key === 'r') {
+    void refreshActiveRepos();
+  }
+});
+
 // Subtle scroll-entry animation
 const observer = new IntersectionObserver(
   (entries) => {
@@ -592,11 +722,12 @@ const observer = new IntersectionObserver(
 );
 document.querySelectorAll('.reveal').forEach((node) => observer.observe(node));
 
-// Boot
-populateVersionSelects('rocket-pool/smartnode', elSnFrom, elSnTo);
-populateVersionSelects(elElClient.value, elElFrom, elElTo);
-populateVersionSelects(elClClient.value, elClFrom, elClTo);
+// Boot with URL preset query parameters applied
+if (queryState.elRepo) elElClient.value = queryState.elRepo;
+if (queryState.clRepo) elClClient.value = queryState.clRepo;
+populateVersionSelects('rocket-pool/smartnode', elSnFrom, elSnTo, queryState.snFrom, queryState.snTo);
+populateVersionSelects(elElClient.value, elElFrom, elElTo, queryState.elFrom, queryState.elTo);
+populateVersionSelects(elClClient.value, elClFrom, elClTo, queryState.clFrom, queryState.clTo);
 applyLocale();
 
-// Tracked client count exposed for quick sanity inspection
 void CLIENT_REPOS.length;
