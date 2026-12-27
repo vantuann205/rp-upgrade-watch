@@ -207,6 +207,29 @@ export function scanReleaseFlags(body: string): ReleaseFlag[] {
   return found;
 }
 
+export function matchesReleaseFilter(
+  release: { tag: string; name: string; flags: readonly ReleaseFlag[] },
+  rawBody: string,
+  filter: string,
+  query: string,
+): boolean {
+  const f = filter.trim().toLowerCase();
+  if (f === 'high') {
+    if (!release.flags.some((fl) => fl.severity === 'high')) return false;
+  } else if (f && f !== 'all') {
+    if (!release.flags.some((fl) => fl.kind === f)) return false;
+  }
+
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  if (release.tag.toLowerCase().includes(q)) return true;
+  if (release.name.toLowerCase().includes(q)) return true;
+  if (release.flags.some((fl) => fl.label.toLowerCase().includes(q) || fl.excerpt.toLowerCase().includes(q))) {
+    return true;
+  }
+  return rawBody.toLowerCase().includes(q);
+}
+
 export interface StackDiffEntry {
   repo: string;
   label: string;
