@@ -169,6 +169,7 @@ function cleanSnippet(line: string): string {
     .replace(/^[\s>*#-]+/, '')
     .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
     .replace(/(\*\*|__)(.*?)\1/g, '$2')
+    .replace(/\*\*|__/g, '')
     .replace(/`+/g, '')
     .replace(/:[a-z0-9_+-]+:/gi, '')
     .replace(/\s+/g, ' ')
