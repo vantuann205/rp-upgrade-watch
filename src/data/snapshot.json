@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T10:44:53Z",
+  "generatedAt": "2027-01-01T10:57:46Z",
   "repos": {
     "rocket-pool/smartnode": [
       {
@@ -2183,10 +2183,10 @@
       {
         "tag": "nightly",
         "name": "Nightly build (\"unstable\" branch)",
-        "publishedAt": "2026-12-31T05:39:57Z",
+        "publishedAt": "2027-01-01T05:42:16Z",
         "prerelease": true,
         "url": "https://github.com/status-im/nimbus-eth2/releases/tag/nightly",
-        "body": "## SHA512 checksums\n\n```text\n# Linux AMD64\nd8ec9e5741b94d6392c0eb8bf1f24872c84e271786e0990e4d929cfa7dd146c94a1677c752755726f78ff95409746d965b3a46233f7a69b8555dee87941dee8f  nimbus_beacon_node\nc5cb081cd843886481770923355f5ffa64e596899e480c731e02da54c9d7f515ebb3bd6d1e8cdb6a280f25842c1566fd11a678c05b964fd0ab0ef52c9bf50746  nimbus_validator_client\n# Linux ARM64\n35c1d13771a4cdf867290c50c2caa5ea5d56d1ea4f6880d98ad98cb440e94588336bc1717072f2da4efd3c1a6546d70a54fb3776dfe69777b99512f68d6cd35e  nimbus_beacon_node\n46fb162af54c115701fafe40e4162b1a6298a93194eb33c945473d1e8f67dfcb1a744b6f58066cc85c367841ef3d752c5063bf7fec3a0f1407fc689c57dfa4d1  nimbus_validator_client\n# Linux ARM\n3e07b9861e5d63c3a7fa828030d1cc17f2103c77c6f4f51b3cf8cd4f46631c33fa57eeb447decba121acf2bdc562b375e92631673b7a313f4feada96434665e3  nimbus_beacon_node\n40ac2dc01b0a9860c95543df3286c79b1896b8ab4bf158078d9f1cb21100a70c315cc7ec28c72683d05d2093848f5b44d36497332fce62e8da5beabc1f6dce4d  nimbus_validator_client\n# Windows AMD64\n59b229c70089f2edef70526ff895fafb0932da477ac73438d6d9bc93af4ffb0d3a1db9a3cb61a689011ac9f1b8a800d04ce4c1a7de61f307e5f7ef10cb37b087  nimbus_beacon_node.exe\nd5cc824f9e8e2fa631ac1fd67223391eda5c583cd09da143c3398b59741a2e96c00fefa09bcff007720ff692946f78e424cf45a7e49361bf633fa1957893c22f  nimbus_validator_client.exe\n# macOS ARM64\n5ea325e41285cec4e5e5e2a4a6d2ad72661bda9c98088854d463c54c1ce2a4bee59372dc41ba6b9f50ebb00dc31d0518e3f568c8567f8da11a759c2f79dee150  nimbus_beacon_node\nb20525acad5cb8b471f56cf2c79c8d054f49b4d8ed936d64dc19e43b821ff36487056d557ce675947f3fb74b58222930eaf1dc5a13f877de4549a220c70d7da7  nimbus_validator_client\n```\n"
+        "body": "## SHA512 checksums\n\n```text\n# Linux AMD64\ncbf0f8cdb8e19d3de1bb124455c00d4574078544ddca6e5b8fee556b4811dff86c89eede7f7cbe46464b658ea4894246c9ef859ac5cf9e575a755ca60ddd78bf  nimbus_beacon_node\ne941c0b32ffb6d618afd808ba95c436b2da31cc3b772895bca682bc4b6e4dcadedcec85999dd0e7ce292203243092f9a0552967f29e7a7b24c6747a0dde30d12  nimbus_validator_client\n# Linux ARM64\nc71b41fdfa6d170671f49855663e521c5ecaf67dba6f40408acdd14e3778945dabbcf149c04480949c57dffb643018906d59ad9877c6c22cae9f40df25e23509  nimbus_beacon_node\na47cc9f2a813dd3c76f2e67616b7745c88c6afd49da0e5114405ef08eddfef3cf6bb642160acf4d65716a557884cdb237174285ad68ac85788b1137c808b2520  nimbus_validator_client\n# Linux ARM\n2e8cea770ac4ae16c71dda58e633bcaad037d97027053aabec6c8af6766a7bbc819c126abe9d8455f63ef333496ccb6a5035e1f535126fa87124300d712bcaf1  nimbus_beacon_node\n3b5b588074ac0e511e187df21ee181776784e12e2b6d71566ba8b7e2b35e737e1ad4050604de6bf99560e50338272941768ae7dd3d593d84ef556dc6b0b608aa  nimbus_validator_client\n# Windows AMD64\nc8bf0a100660593ed8a82c59d78b78f103de7d6664c9c893affae620667bba0c304c03ee7fb1c2cc367e9daebe7ee41707b9863c07208076d1773463b8843a07  nimbus_beacon_node.exe\n4b561bbaeec5d7418b941901d95090a13f423e1a55e582ba8153b3a1f29df1c608560f9c8ae71781e74324391852675192e10bf572db7201a76103cba2f5f32f  nimbus_validator_client.exe\n# macOS ARM64\n78581a07847d8128cfab45f645ea0de38d333a0f820dbef54f669b8bcedd439dffa4ba20163a2afe4ecf3f8263b400bccffe03c977f6ad25fddbbb67f211bcb5  nimbus_beacon_node\nf829f70f64f288e824acf599619b001348ade9c664c2227caefaabf2422d503c88ba75e3b9e07a13bca60b8a4cf4a8f1b48ec069c7cf111c2004da0cb155426f  nimbus_validator_client\n```\n"
       },
       {
         "tag": "v26.12.1",
